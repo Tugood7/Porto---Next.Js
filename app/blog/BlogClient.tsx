@@ -22,7 +22,9 @@ export default function BlogClient({ posts }: BlogClientProps) {
   const tabs: { key: "ALL" | Post["category"]; label: string }[] = [
     { key: "ALL", label: uiText.filters.all[lang] },
     { key: "IoT", label: uiText.filters.iot[lang] },
+    { key: "Web", label: uiText.filters.web[lang] },
     { key: "AI", label: uiText.filters.ai[lang] },
+    { key: "Networking", label: uiText.filters.networking[lang] },
     { key: "Education", label: uiText.filters.education[lang] },
   ];
 

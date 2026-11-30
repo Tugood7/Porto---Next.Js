@@ -53,6 +53,7 @@ export default function HomeClient({ latestPosts }: HomeClientProps) {
     { key: "IoT", label: uiText.filters.iot[lang] },
     { key: "Web", label: uiText.filters.web[lang] },
     { key: "AI", label: uiText.filters.ai[lang] },
+    { key: "Networking", label: uiText.filters.networking[lang] },
   ];
 
   return (

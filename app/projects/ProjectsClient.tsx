@@ -33,6 +33,11 @@ export default function ProjectsClient() {
       label: uiText.filters.ai[lang],
       count: projects.filter((p) => p.category === "AI").length,
     },
+    {
+      key: "Networking",
+      label: uiText.filters.networking[lang],
+      count: projects.filter((p) => p.category === "Networking").length,
+    },
   ];
 
   return (

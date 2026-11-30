@@ -10,7 +10,7 @@ export interface LocalizedList {
   en: string[];
 }
 
-export type ProjectCategory = "IoT" | "Web" | "AI";
+export type ProjectCategory = "IoT" | "Web" | "AI" | "Networking";
 
 export interface Project {
   id: string;
@@ -87,7 +87,7 @@ export interface Post {
   slug: string;
   title: LocalizedText;
   excerpt: LocalizedText;
-  category: "IoT" | "Web" | "AI" | "Education";
+  category: "IoT" | "Web" | "AI" | "Networking" | "Education";
   date: string;
   readTimeMinutes: number;
   tags: string[];

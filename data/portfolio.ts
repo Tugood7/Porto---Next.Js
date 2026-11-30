@@ -1637,6 +1637,7 @@ export const uiText = {
     iot: { id: "IoT", en: "IoT" },
     web: { id: "Web", en: "Web" },
     ai: { id: "AI / ML", en: "AI / ML" },
+    networking: { id: "Networking", en: "Networking" },
     education: { id: "Edukasi", en: "Education" },
   },
   contactForm: {

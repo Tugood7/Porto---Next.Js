@@ -376,7 +376,7 @@ export default function AdminClient({
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition cursor-pointer ${
                 active
                   ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950"
-                  : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
               <span>{tab.label}</span>
@@ -1345,6 +1345,7 @@ export default function AdminClient({
                           <option value="IoT">IoT</option>
                           <option value="Web">Web</option>
                           <option value="AI">AI</option>
+                          <option value="Networking">Networking</option>
                         </select>
                       </div>
                       <div>
@@ -1725,6 +1726,7 @@ export default function AdminClient({
                           <option value="IoT">IoT</option>
                           <option value="Web">Web</option>
                           <option value="AI">AI</option>
+                          <option value="Networking">Networking</option>
                           <option value="Education">Education</option>
                         </select>
                       </div>
@@ -2447,11 +2449,11 @@ export default function AdminClient({
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50 cursor-pointer dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-50 cursor-pointer dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 Download Backup JSON
               </button>
-              <label className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50 cursor-pointer dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+              <label className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-800 transition hover:bg-zinc-50 cursor-pointer dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 Import JSON
                 <input
                   type="file"
