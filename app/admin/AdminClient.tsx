@@ -119,7 +119,7 @@ export default function AdminClient({
   const handleFileUpload = async (
     key: string,
     file: File | undefined,
-    onSuccess: (url: string) => void
+    onSuccess: (url: string, mediaType: "image" | "video") => void
   ) => {
     if (!file) return;
     setUploadingKey(key);
@@ -130,13 +130,26 @@ export default function AdminClient({
         method: "POST",
         body: fd,
       });
-      const json = (await res.json()) as { url?: string; error?: string };
+      const json = (await res.json()) as {
+        url?: string;
+        mediaType?: "image" | "video" | "file";
+        error?: string;
+      };
       if (!res.ok || !json.url) {
         showToast("error", json.error || "Upload gagal.");
         return;
       }
-      onSuccess(json.url);
-      showToast("success", "File berhasil diunggah! Klik Simpan untuk mempublikasikan.");
+      const detectedType: "image" | "video" =
+        json.mediaType === "video" || file.type.startsWith("video/")
+          ? "video"
+          : "image";
+      onSuccess(json.url, detectedType);
+      showToast(
+        "success",
+        detectedType === "video"
+          ? "Video berhasil diunggah! Klik Simpan untuk mempublikasikan."
+          : "File berhasil diunggah! Klik Simpan untuk mempublikasikan."
+      );
     } catch {
       showToast("error", "Gagal mengunggah file.");
     } finally {
@@ -431,7 +444,7 @@ export default function AdminClient({
                 />
               </div>
               <div>
-                <label className={labelCls}>Headline / Peran (Indonesia)</label>
+                <label className={labelCls}>Headline / Peran</label>
                 <input
                   className={inputCls}
                   value={data.profile.headline.id}
@@ -440,30 +453,14 @@ export default function AdminClient({
                       ...p,
                       profile: {
                         ...p.profile,
-                        headline: { ...p.profile.headline, id: e.target.value },
+                        headline: { id: e.target.value, en: e.target.value },
                       },
                     }))
                   }
                 />
               </div>
               <div>
-                <label className={labelCls}>Headline / Role (English)</label>
-                <input
-                  className={inputCls}
-                  value={data.profile.headline.en}
-                  onChange={(e) =>
-                    updateData((p) => ({
-                      ...p,
-                      profile: {
-                        ...p.profile,
-                        headline: { ...p.profile.headline, en: e.target.value },
-                      },
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Status Ketersediaan (ID)</label>
+                <label className={labelCls}>Status Ketersediaan</label>
                 <input
                   className={inputCls}
                   value={data.profile.availability.id}
@@ -473,26 +470,7 @@ export default function AdminClient({
                       profile: {
                         ...p.profile,
                         availability: {
-                          ...p.profile.availability,
                           id: e.target.value,
-                        },
-                      },
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Availability Status (EN)</label>
-                <input
-                  className={inputCls}
-                  value={data.profile.availability.en}
-                  onChange={(e) =>
-                    updateData((p) => ({
-                      ...p,
-                      profile: {
-                        ...p.profile,
-                        availability: {
-                          ...p.profile.availability,
                           en: e.target.value,
                         },
                       },
@@ -596,11 +574,11 @@ export default function AdminClient({
 
           <div className={cardCls}>
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
-              Ringkasan & Bio (ID / EN)
+              Ringkasan & Bio
             </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 space-y-4">
               <div>
-                <label className={labelCls}>Ringkasan Hero (Indonesia)</label>
+                <label className={labelCls}>Ringkasan Hero</label>
                 <textarea
                   rows={4}
                   className={inputCls}
@@ -610,31 +588,14 @@ export default function AdminClient({
                       ...p,
                       profile: {
                         ...p.profile,
-                        summary: { ...p.profile.summary, id: e.target.value },
+                        summary: { id: e.target.value, en: e.target.value },
                       },
                     }))
                   }
                 />
               </div>
               <div>
-                <label className={labelCls}>Hero Summary (English)</label>
-                <textarea
-                  rows={4}
-                  className={inputCls}
-                  value={data.profile.summary.en}
-                  onChange={(e) =>
-                    updateData((p) => ({
-                      ...p,
-                      profile: {
-                        ...p.profile,
-                        summary: { ...p.profile.summary, en: e.target.value },
-                      },
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Bio Lengkap / About (Indonesia)</label>
+                <label className={labelCls}>Bio Lengkap (Halaman Tentang)</label>
                 <textarea
                   rows={4}
                   className={inputCls}
@@ -645,27 +606,7 @@ export default function AdminClient({
                       profile: {
                         ...p.profile,
                         aboutExtended: {
-                          ...p.profile.aboutExtended,
                           id: e.target.value,
-                        },
-                      },
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Extended Bio / About (English)</label>
-                <textarea
-                  rows={4}
-                  className={inputCls}
-                  value={data.profile.aboutExtended.en}
-                  onChange={(e) =>
-                    updateData((p) => ({
-                      ...p,
-                      profile: {
-                        ...p.profile,
-                        aboutExtended: {
-                          ...p.profile.aboutExtended,
                           en: e.target.value,
                         },
                       },
@@ -861,8 +802,8 @@ export default function AdminClient({
                           }
                         />
                       </div>
-                      <div>
-                        <label className={labelCls}>Label Kartu (ID)</label>
+                      <div className="sm:col-span-2">
+                        <label className={labelCls}>Label Kartu</label>
                         <input
                           className={inputCls}
                           value={stat.label.id}
@@ -871,24 +812,7 @@ export default function AdminClient({
                               const stats = [...p.profile.stats];
                               stats[idx] = {
                                 ...stat,
-                                label: { ...stat.label, id: e.target.value },
-                              };
-                              return { ...p, profile: { ...p.profile, stats } };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Card Label (EN)</label>
-                        <input
-                          className={inputCls}
-                          value={stat.label.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const stats = [...p.profile.stats];
-                              stats[idx] = {
-                                ...stat,
-                                label: { ...stat.label, en: e.target.value },
+                                label: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, profile: { ...p.profile, stats } };
                             })
@@ -897,9 +821,9 @@ export default function AdminClient({
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-3">
                       <div>
-                        <label className={labelCls}>Judul Pop-up (ID)</label>
+                        <label className={labelCls}>Judul Pop-up</label>
                         <input
                           className={inputCls}
                           value={stat.title.id}
@@ -908,24 +832,7 @@ export default function AdminClient({
                               const stats = [...p.profile.stats];
                               stats[idx] = {
                                 ...stat,
-                                title: { ...stat.title, id: e.target.value },
-                              };
-                              return { ...p, profile: { ...p.profile, stats } };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Popup Title (EN)</label>
-                        <input
-                          className={inputCls}
-                          value={stat.title.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const stats = [...p.profile.stats];
-                              stats[idx] = {
-                                ...stat,
-                                title: { ...stat.title, en: e.target.value },
+                                title: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, profile: { ...p.profile, stats } };
                             })
@@ -962,49 +869,26 @@ export default function AdminClient({
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className={labelCls}>Deskripsi (ID)</label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={stat.description.id}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const stats = [...p.profile.stats];
-                              stats[idx] = {
-                                ...stat,
-                                description: {
-                                  ...stat.description,
-                                  id: e.target.value,
-                                },
-                              };
-                              return { ...p, profile: { ...p.profile, stats } };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Description (EN)</label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={stat.description.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const stats = [...p.profile.stats];
-                              stats[idx] = {
-                                ...stat,
-                                description: {
-                                  ...stat.description,
-                                  en: e.target.value,
-                                },
-                              };
-                              return { ...p, profile: { ...p.profile, stats } };
-                            })
-                          }
-                        />
-                      </div>
+                    <div>
+                      <label className={labelCls}>Deskripsi</label>
+                      <textarea
+                        rows={3}
+                        className={inputCls}
+                        value={stat.description.id}
+                        onChange={(e) =>
+                          updateData((p) => {
+                            const stats = [...p.profile.stats];
+                            stats[idx] = {
+                              ...stat,
+                              description: {
+                                id: e.target.value,
+                                en: e.target.value,
+                              },
+                            };
+                            return { ...p, profile: { ...p.profile, stats } };
+                          })
+                        }
+                      />
                     </div>
 
                     {/* PDF Certificate URL */}
@@ -1099,16 +983,16 @@ export default function AdminClient({
                             className="grid items-center gap-2 rounded-xl border border-zinc-200/80 p-2.5 sm:grid-cols-12 dark:border-zinc-800"
                           >
                             <input
-                              className={`${inputCls} sm:col-span-4`}
+                              className={`${inputCls} sm:col-span-5`}
                               value={img.label.id}
-                              placeholder="Label (ID)"
+                              placeholder="Keterangan Foto"
                               onChange={(e) =>
                                 updateData((p) => {
                                   const stats = [...p.profile.stats];
                                   const imgs = [...(stat.certificateImages ?? [])];
                                   imgs[iIdx] = {
                                     ...img,
-                                    label: { ...img.label, id: e.target.value },
+                                    label: { id: e.target.value, en: e.target.value },
                                   };
                                   stats[idx] = { ...stat, certificateImages: imgs };
                                   return { ...p, profile: { ...p.profile, stats } };
@@ -1116,24 +1000,7 @@ export default function AdminClient({
                               }
                             />
                             <input
-                              className={`${inputCls} sm:col-span-3`}
-                              value={img.label.en}
-                              placeholder="Label (EN)"
-                              onChange={(e) =>
-                                updateData((p) => {
-                                  const stats = [...p.profile.stats];
-                                  const imgs = [...(stat.certificateImages ?? [])];
-                                  imgs[iIdx] = {
-                                    ...img,
-                                    label: { ...img.label, en: e.target.value },
-                                  };
-                                  stats[idx] = { ...stat, certificateImages: imgs };
-                                  return { ...p, profile: { ...p.profile, stats } };
-                                })
-                              }
-                            />
-                            <input
-                              className={`${inputCls} sm:col-span-4`}
+                              className={`${inputCls} sm:col-span-6`}
                               value={img.src}
                               onChange={(e) =>
                                 updateData((p) => {
@@ -1256,7 +1123,7 @@ export default function AdminClient({
                   <div className="mt-4 space-y-4 border-t border-zinc-100 pt-4 dark:border-zinc-800">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label className={labelCls}>Judul Proyek (ID)</label>
+                        <label className={labelCls}>Judul Proyek</label>
                         <input
                           className={inputCls}
                           value={project.title.id}
@@ -1265,7 +1132,7 @@ export default function AdminClient({
                               const list = [...p.projects];
                               list[idx] = {
                                 ...project,
-                                title: { ...project.title, id: e.target.value },
+                                title: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, projects: list };
                             })
@@ -1273,24 +1140,7 @@ export default function AdminClient({
                         />
                       </div>
                       <div>
-                        <label className={labelCls}>Project Title (EN)</label>
-                        <input
-                          className={inputCls}
-                          value={project.title.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                title: { ...project.title, en: e.target.value },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Subjudul (ID)</label>
+                        <label className={labelCls}>Subjudul</label>
                         <input
                           className={inputCls}
                           value={project.subtitle.id}
@@ -1299,24 +1149,7 @@ export default function AdminClient({
                               const list = [...p.projects];
                               list[idx] = {
                                 ...project,
-                                subtitle: { ...project.subtitle, id: e.target.value },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Subtitle (EN)</label>
-                        <input
-                          className={inputCls}
-                          value={project.subtitle.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                subtitle: { ...project.subtitle, en: e.target.value },
+                                subtitle: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, projects: list };
                             })
@@ -1404,98 +1237,51 @@ export default function AdminClient({
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className={labelCls}>Deskripsi (ID)</label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={project.description.id}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                description: {
-                                  ...project.description,
-                                  id: e.target.value,
-                                },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Description (EN)</label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={project.description.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                description: {
-                                  ...project.description,
-                                  en: e.target.value,
-                                },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
+                    <div>
+                      <label className={labelCls}>Deskripsi</label>
+                      <textarea
+                        rows={3}
+                        className={inputCls}
+                        value={project.description.id}
+                        onChange={(e) =>
+                          updateData((p) => {
+                            const list = [...p.projects];
+                            list[idx] = {
+                              ...project,
+                              description: {
+                                id: e.target.value,
+                                en: e.target.value,
+                              },
+                            };
+                            return { ...p, projects: list };
+                          })
+                        }
+                      />
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className={labelCls}>
-                          Poin Sorotan (ID — 1 baris = 1 poin)
-                        </label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={project.highlights.id.join("\n")}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                highlights: {
-                                  ...project.highlights,
-                                  id: e.target.value.split("\n"),
-                                },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>
-                          Highlights (EN — 1 line = 1 bullet)
-                        </label>
-                        <textarea
-                          rows={3}
-                          className={inputCls}
-                          value={project.highlights.en.join("\n")}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.projects];
-                              list[idx] = {
-                                ...project,
-                                highlights: {
-                                  ...project.highlights,
-                                  en: e.target.value.split("\n"),
-                                },
-                              };
-                              return { ...p, projects: list };
-                            })
-                          }
-                        />
-                      </div>
+                    <div>
+                      <label className={labelCls}>
+                        Poin Sorotan (1 baris = 1 poin)
+                      </label>
+                      <textarea
+                        rows={3}
+                        className={inputCls}
+                        value={project.highlights.id.join("\n")}
+                        onChange={(e) =>
+                          updateData((p) => {
+                            const list = [...p.projects];
+                            const lines = e.target.value.split("\n");
+                            list[idx] = {
+                              ...project,
+                              highlights: {
+                                id: lines,
+                                en: lines,
+                              },
+                            };
+                            return { ...p, projects: list };
+                          })
+                        }
+                      />
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-3">
@@ -1747,9 +1533,9 @@ export default function AdminClient({
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-3">
                       <div>
-                        <label className={labelCls}>Judul Artikel (ID)</label>
+                        <label className={labelCls}>Judul Artikel</label>
                         <input
                           className={inputCls}
                           value={post.title.id}
@@ -1758,7 +1544,7 @@ export default function AdminClient({
                               const list = [...p.posts];
                               list[idx] = {
                                 ...post,
-                                title: { ...post.title, id: e.target.value },
+                                title: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, posts: list };
                             })
@@ -1766,24 +1552,7 @@ export default function AdminClient({
                         />
                       </div>
                       <div>
-                        <label className={labelCls}>Article Title (EN)</label>
-                        <input
-                          className={inputCls}
-                          value={post.title.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.posts];
-                              list[idx] = {
-                                ...post,
-                                title: { ...post.title, en: e.target.value },
-                              };
-                              return { ...p, posts: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Ringkasan (ID)</label>
+                        <label className={labelCls}>Ringkasan Artikel</label>
                         <textarea
                           rows={2}
                           className={inputCls}
@@ -1793,25 +1562,7 @@ export default function AdminClient({
                               const list = [...p.posts];
                               list[idx] = {
                                 ...post,
-                                excerpt: { ...post.excerpt, id: e.target.value },
-                              };
-                              return { ...p, posts: list };
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Excerpt (EN)</label>
-                        <textarea
-                          rows={2}
-                          className={inputCls}
-                          value={post.excerpt.en}
-                          onChange={(e) =>
-                            updateData((p) => {
-                              const list = [...p.posts];
-                              list[idx] = {
-                                ...post,
-                                excerpt: { ...post.excerpt, en: e.target.value },
+                                excerpt: { id: e.target.value, en: e.target.value },
                               };
                               return { ...p, posts: list };
                             })
@@ -1862,6 +1613,153 @@ export default function AdminClient({
                       </div>
                     </div>
 
+                    {/* Cover Media (Foto / Video) */}
+                    <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                            Cover Media Artikel (Foto / Gambar / Video)
+                          </p>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            Tampil di kartu Blog & bagian atas artikel (JPG, PNG, WebP, GIF, MP4, WebM, MOV — maks 95MB untuk video).
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label className="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 cursor-pointer dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400">
+                            {uploadingKey === `post-cover-${idx}`
+                              ? "Mengunggah..."
+                              : "Upload Foto / Video"}
+                            <input
+                              type="file"
+                              accept="image/*,video/mp4,video/webm,video/quicktime"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleFileUpload(
+                                  `post-cover-${idx}`,
+                                  e.target.files?.[0],
+                                  (url, mediaType) =>
+                                    updateData((p) => {
+                                      const list = [...p.posts];
+                                      list[idx] = {
+                                        ...post,
+                                        coverMedia: {
+                                          type: mediaType,
+                                          url,
+                                          caption: post.coverMedia?.caption ?? {
+                                            id: "",
+                                            en: "",
+                                          },
+                                        },
+                                      };
+                                      return { ...p, posts: list };
+                                    })
+                                )
+                              }
+                            />
+                          </label>
+                          {post.coverMedia?.url && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateData((p) => {
+                                  const list = [...p.posts];
+                                  list[idx] = { ...post, coverMedia: undefined };
+                                  return { ...p, posts: list };
+                                })
+                              }
+                              className="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 cursor-pointer dark:bg-red-500/10 dark:text-red-400"
+                            >
+                              Hapus Cover
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {post.coverMedia?.url && (
+                        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+                          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-black/5 dark:border-zinc-800 dark:bg-black/40">
+                            {post.coverMedia.type === "video" ? (
+                              <video
+                                src={post.coverMedia.url}
+                                controls
+                                className="h-28 w-full object-cover"
+                              />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={post.coverMedia.url}
+                                alt="Cover preview"
+                                className="h-28 w-full object-cover"
+                              />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="grid gap-2 sm:grid-cols-[120px_1fr]">
+                              <select
+                                className={inputCls}
+                                value={post.coverMedia.type}
+                                onChange={(e) =>
+                                  updateData((p) => {
+                                    const list = [...p.posts];
+                                    list[idx] = {
+                                      ...post,
+                                      coverMedia: {
+                                        ...post.coverMedia!,
+                                        type: e.target.value as "image" | "video",
+                                      },
+                                    };
+                                    return { ...p, posts: list };
+                                  })
+                                }
+                              >
+                                <option value="image">Foto / Gambar</option>
+                                <option value="video">Video</option>
+                              </select>
+                              <input
+                                className={inputCls}
+                                placeholder="URL Media (/api/uploads/...)"
+                                value={post.coverMedia.url}
+                                onChange={(e) =>
+                                  updateData((p) => {
+                                    const list = [...p.posts];
+                                    list[idx] = {
+                                      ...post,
+                                      coverMedia: {
+                                        ...post.coverMedia!,
+                                        url: e.target.value,
+                                      },
+                                    };
+                                    return { ...p, posts: list };
+                                  })
+                                }
+                              />
+                            </div>
+                            <input
+                              className={inputCls}
+                              placeholder="Keterangan media (opsional)"
+                              value={post.coverMedia.caption?.id || ""}
+                              onChange={(e) =>
+                                updateData((p) => {
+                                  const list = [...p.posts];
+                                  list[idx] = {
+                                    ...post,
+                                    coverMedia: {
+                                      ...post.coverMedia!,
+                                      caption: {
+                                        id: e.target.value,
+                                        en: e.target.value,
+                                      },
+                                    },
+                                  };
+                                  return { ...p, posts: list };
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
                     {/* Sections */}
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -1897,94 +1795,288 @@ export default function AdminClient({
                           key={sIdx}
                           className="space-y-2.5 rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-800"
                         >
-                          <div className="grid gap-2 sm:grid-cols-2">
-                            <input
-                              className={inputCls}
-                              placeholder="Subjudul (ID)"
-                              value={sec.heading?.id || ""}
-                              onChange={(e) =>
-                                updateData((p) => {
-                                  const list = [...p.posts];
-                                  const sections = [...post.sections];
-                                  sections[sIdx] = {
-                                    ...sec,
-                                    heading: {
-                                      id: e.target.value,
-                                      en: sec.heading?.en || "",
-                                    },
-                                  };
-                                  list[idx] = { ...post, sections };
-                                  return { ...p, posts: list };
-                                })
-                              }
-                            />
-                            <input
-                              className={inputCls}
-                              placeholder="Heading (EN)"
-                              value={sec.heading?.en || ""}
-                              onChange={(e) =>
-                                updateData((p) => {
-                                  const list = [...p.posts];
-                                  const sections = [...post.sections];
-                                  sections[sIdx] = {
-                                    ...sec,
-                                    heading: {
-                                      id: sec.heading?.id || "",
-                                      en: e.target.value,
-                                    },
-                                  };
-                                  list[idx] = { ...post, sections };
-                                  return { ...p, posts: list };
-                                })
-                              }
-                            />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                              Bagian #{sIdx + 1}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <label className="rounded-lg bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300">
+                                {uploadingKey === `post-sec-${idx}-${sIdx}`
+                                  ? "Mengunggah..."
+                                  : sec.media?.url
+                                    ? "Ganti Foto / Video"
+                                    : "+ Upload Foto / Video"}
+                                <input
+                                  type="file"
+                                  accept="image/*,video/mp4,video/webm,video/quicktime"
+                                  className="hidden"
+                                  onChange={(e) =>
+                                    handleFileUpload(
+                                      `post-sec-${idx}-${sIdx}`,
+                                      e.target.files?.[0],
+                                      (url, mediaType) =>
+                                        updateData((p) => {
+                                          const list = [...p.posts];
+                                          const sections = [...post.sections];
+                                          sections[sIdx] = {
+                                            ...sec,
+                                            media: {
+                                              type: mediaType,
+                                              url,
+                                              caption: sec.media?.caption ?? {
+                                                id: "",
+                                                en: "",
+                                              },
+                                            },
+                                          };
+                                          list[idx] = { ...post, sections };
+                                          return { ...p, posts: list };
+                                        })
+                                    )
+                                  }
+                                />
+                              </label>
+                              {post.sections.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateData((p) => {
+                                      const list = [...p.posts];
+                                      list[idx] = {
+                                        ...post,
+                                        sections: post.sections.filter(
+                                          (_, i) => i !== sIdx
+                                        ),
+                                      };
+                                      return { ...p, posts: list };
+                                    })
+                                  }
+                                  className="rounded-lg bg-red-50 px-2 py-1 text-[11px] font-medium text-red-600 cursor-pointer dark:bg-red-500/10 dark:text-red-400"
+                                >
+                                  Hapus
+                                </button>
+                              )}
+                            </div>
                           </div>
-                          <div className="grid gap-2 sm:grid-cols-2">
-                            <textarea
-                              rows={3}
-                              className={inputCls}
-                              placeholder="Paragraf (ID — pisahkan baris kosong)"
-                              value={sec.paragraphs.id.join("\n\n")}
-                              onChange={(e) =>
-                                updateData((p) => {
-                                  const list = [...p.posts];
-                                  const sections = [...post.sections];
-                                  sections[sIdx] = {
-                                    ...sec,
-                                    paragraphs: {
-                                      ...sec.paragraphs,
-                                      id: e.target.value.split(/\n\n+/),
-                                    },
-                                  };
-                                  list[idx] = { ...post, sections };
-                                  return { ...p, posts: list };
-                                })
-                              }
-                            />
-                            <textarea
-                              rows={3}
-                              className={inputCls}
-                              placeholder="Paragraphs (EN — blank line separates paragraphs)"
-                              value={sec.paragraphs.en.join("\n\n")}
-                              onChange={(e) =>
-                                updateData((p) => {
-                                  const list = [...p.posts];
-                                  const sections = [...post.sections];
-                                  sections[sIdx] = {
-                                    ...sec,
-                                    paragraphs: {
-                                      ...sec.paragraphs,
-                                      en: e.target.value.split(/\n\n+/),
-                                    },
-                                  };
-                                  list[idx] = { ...post, sections };
-                                  return { ...p, posts: list };
-                                })
-                              }
-                            />
-                          </div>
+                          <input
+                            className={inputCls}
+                            placeholder="Subjudul Bagian"
+                            value={sec.heading?.id || ""}
+                            onChange={(e) =>
+                              updateData((p) => {
+                                const list = [...p.posts];
+                                const sections = [...post.sections];
+                                sections[sIdx] = {
+                                  ...sec,
+                                  heading: {
+                                    id: e.target.value,
+                                    en: e.target.value,
+                                  },
+                                };
+                                list[idx] = { ...post, sections };
+                                return { ...p, posts: list };
+                              })
+                            }
+                          />
+                          <textarea
+                            rows={4}
+                            className={inputCls}
+                            placeholder="Isi paragraf (pisahkan baris kosong untuk paragraf baru)"
+                            value={sec.paragraphs.id.join("\n\n")}
+                            onChange={(e) =>
+                              updateData((p) => {
+                                const list = [...p.posts];
+                                const sections = [...post.sections];
+                                const parts = e.target.value.split(/\n\n+/);
+                                sections[sIdx] = {
+                                  ...sec,
+                                  paragraphs: {
+                                    id: parts,
+                                    en: parts,
+                                  },
+                                };
+                                list[idx] = { ...post, sections };
+                                return { ...p, posts: list };
+                              })
+                            }
+                          />
+
+                          {/* Section Media Preview & Caption */}
+                          {sec.media?.url && (
+                            <div className="grid gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-2.5 sm:grid-cols-[140px_1fr] dark:border-zinc-800 dark:bg-zinc-950/60">
+                              <div className="overflow-hidden rounded-lg border border-zinc-200 bg-black/5 dark:border-zinc-800">
+                                {sec.media.type === "video" ? (
+                                  <video
+                                    src={sec.media.url}
+                                    controls
+                                    className="h-24 w-full object-cover"
+                                  />
+                                ) : (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={sec.media.url}
+                                    alt="Section media preview"
+                                    className="h-24 w-full object-cover"
+                                  />
+                                )}
+                              </div>
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                                    {sec.media.type === "video" ? "Video" : "Foto"} · {sec.media.url}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateData((p) => {
+                                        const list = [...p.posts];
+                                        const sections = [...post.sections];
+                                        sections[sIdx] = { ...sec, media: undefined };
+                                        list[idx] = { ...post, sections };
+                                        return { ...p, posts: list };
+                                      })
+                                    }
+                                    className="shrink-0 rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600 cursor-pointer dark:bg-red-500/10 dark:text-red-400"
+                                  >
+                                    Hapus Media
+                                  </button>
+                                </div>
+                                <input
+                                  className={inputCls}
+                                  placeholder="Keterangan foto/video (opsional)"
+                                  value={sec.media.caption?.id || ""}
+                                  onChange={(e) =>
+                                    updateData((p) => {
+                                      const list = [...p.posts];
+                                      const sections = [...post.sections];
+                                      sections[sIdx] = {
+                                        ...sec,
+                                        media: {
+                                          ...sec.media!,
+                                          caption: {
+                                            id: e.target.value,
+                                            en: e.target.value,
+                                          },
+                                        },
+                                      };
+                                      list[idx] = { ...post, sections };
+                                      return { ...p, posts: list };
+                                    })
+                                  }
+                                />
+                              </div>
+                            </div>
+                          )}
                         </div>
                       ))}
+                    </div>
+
+                    {/* Galeri Foto & Video Artikel */}
+                    <div className="space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                            Galeri Dokumentasi Artikel ({post.gallery?.length ?? 0})
+                          </p>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            Tambahkan beberapa foto atau video tambahan — pengunjung dapat klik untuk memperbesar (Lightbox).
+                          </p>
+                        </div>
+                        <label className="inline-flex items-center rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-600 cursor-pointer dark:bg-white dark:text-zinc-950 dark:hover:bg-emerald-400">
+                          {uploadingKey === `post-gallery-${idx}`
+                            ? "Mengunggah..."
+                            : "+ Tambah Foto / Video"}
+                          <input
+                            type="file"
+                            accept="image/*,video/mp4,video/webm,video/quicktime"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleFileUpload(
+                                `post-gallery-${idx}`,
+                                e.target.files?.[0],
+                                (url, mediaType) =>
+                                  updateData((p) => {
+                                    const list = [...p.posts];
+                                    const gallery = [...(post.gallery ?? [])];
+                                    gallery.push({
+                                      type: mediaType,
+                                      url,
+                                      caption: { id: "", en: "" },
+                                    });
+                                    list[idx] = { ...post, gallery };
+                                    return { ...p, posts: list };
+                                  })
+                              )
+                            }
+                          />
+                        </label>
+                      </div>
+
+                      {(post.gallery?.length ?? 0) > 0 && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {(post.gallery ?? []).map((item, gIdx) => (
+                            <div
+                              key={`${item.url}-${gIdx}`}
+                              className="space-y-2 rounded-xl border border-zinc-200/80 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900/60"
+                            >
+                              <div className="relative overflow-hidden rounded-lg border border-zinc-200 bg-black/5 dark:border-zinc-800">
+                                {item.type === "video" ? (
+                                  <video
+                                    src={item.url}
+                                    controls
+                                    className="h-32 w-full object-cover"
+                                  />
+                                ) : (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={item.url}
+                                    alt={`Gallery ${gIdx + 1}`}
+                                    className="h-32 w-full object-cover"
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateData((p) => {
+                                      const list = [...p.posts];
+                                      list[idx] = {
+                                        ...post,
+                                        gallery: (post.gallery ?? []).filter(
+                                          (_, i) => i !== gIdx
+                                        ),
+                                      };
+                                      return { ...p, posts: list };
+                                    })
+                                  }
+                                  className="absolute right-2 top-2 rounded-lg bg-red-600/90 px-2 py-0.5 text-[11px] font-medium text-white cursor-pointer hover:bg-red-700"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+                              <input
+                                className={inputCls}
+                                placeholder="Keterangan foto/video (opsional)"
+                                value={item.caption?.id || ""}
+                                onChange={(e) =>
+                                  updateData((p) => {
+                                    const list = [...p.posts];
+                                    const gallery = [...(post.gallery ?? [])];
+                                    gallery[gIdx] = {
+                                      ...item,
+                                      caption: {
+                                        id: e.target.value,
+                                        en: e.target.value,
+                                      },
+                                    };
+                                    list[idx] = { ...post, gallery };
+                                    return { ...p, posts: list };
+                                  })
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -2016,9 +2108,9 @@ export default function AdminClient({
 
               {data[groupKey].map((item, idx) => (
                 <div key={item.id} className={`${cardCls} space-y-3`}>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label className={labelCls}>Jabatan / Peran (ID)</label>
+                      <label className={labelCls}>Jabatan / Peran</label>
                       <input
                         className={inputCls}
                         value={item.role.id}
@@ -2027,24 +2119,7 @@ export default function AdminClient({
                             const list = [...p[groupKey]];
                             list[idx] = {
                               ...item,
-                              role: { ...item.role, id: e.target.value },
-                            };
-                            return { ...p, [groupKey]: list };
-                          })
-                        }
-                      />
-                    </div>
-                    <div>
-                      <label className={labelCls}>Role (EN)</label>
-                      <input
-                        className={inputCls}
-                        value={item.role.en}
-                        onChange={(e) =>
-                          updateData((p) => {
-                            const list = [...p[groupKey]];
-                            list[idx] = {
-                              ...item,
-                              role: { ...item.role, en: e.target.value },
+                              role: { id: e.target.value, en: e.target.value },
                             };
                             return { ...p, [groupKey]: list };
                           })
@@ -2066,7 +2141,7 @@ export default function AdminClient({
                       />
                     </div>
                     <div>
-                      <label className={labelCls}>Periode (ID)</label>
+                      <label className={labelCls}>Periode</label>
                       <input
                         className={inputCls}
                         value={item.period.id}
@@ -2077,7 +2152,7 @@ export default function AdminClient({
                               ...item,
                               period: {
                                 id: e.target.value,
-                                en: item.period.en,
+                                en: e.target.value,
                               },
                             };
                             return { ...p, [groupKey]: list };
@@ -2086,49 +2161,27 @@ export default function AdminClient({
                       />
                     </div>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className={labelCls}>Poin Tugas (ID — 1 baris = 1 poin)</label>
-                      <textarea
-                        rows={3}
-                        className={inputCls}
-                        value={item.points.id.join("\n")}
-                        onChange={(e) =>
-                          updateData((p) => {
-                            const list = [...p[groupKey]];
-                            list[idx] = {
-                              ...item,
-                              points: {
-                                ...item.points,
-                                id: e.target.value.split("\n"),
-                              },
-                            };
-                            return { ...p, [groupKey]: list };
-                          })
-                        }
-                      />
-                    </div>
-                    <div>
-                      <label className={labelCls}>Points (EN — 1 line = 1 bullet)</label>
-                      <textarea
-                        rows={3}
-                        className={inputCls}
-                        value={item.points.en.join("\n")}
-                        onChange={(e) =>
-                          updateData((p) => {
-                            const list = [...p[groupKey]];
-                            list[idx] = {
-                              ...item,
-                              points: {
-                                ...item.points,
-                                en: e.target.value.split("\n"),
-                              },
-                            };
-                            return { ...p, [groupKey]: list };
-                          })
-                        }
-                      />
-                    </div>
+                  <div>
+                    <label className={labelCls}>Poin Tugas (1 baris = 1 poin)</label>
+                    <textarea
+                      rows={3}
+                      className={inputCls}
+                      value={item.points.id.join("\n")}
+                      onChange={(e) =>
+                        updateData((p) => {
+                          const list = [...p[groupKey]];
+                          const lines = e.target.value.split("\n");
+                          list[idx] = {
+                            ...item,
+                            points: {
+                              id: lines,
+                              en: lines,
+                            },
+                          };
+                          return { ...p, [groupKey]: list };
+                        })
+                      }
+                    />
                   </div>
                   <div className="flex items-center justify-between">
                     <label className="inline-flex items-center gap-2 text-xs text-zinc-600 cursor-pointer dark:text-zinc-400">
@@ -2200,8 +2253,8 @@ export default function AdminClient({
                   }
                 />
               </div>
-              <div>
-                <label className={labelCls}>Gelar (ID)</label>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>Gelar / Program Studi</label>
                 <input
                   className={inputCls}
                   value={data.education.degree.id}
@@ -2210,23 +2263,7 @@ export default function AdminClient({
                       ...p,
                       education: {
                         ...p.education,
-                        degree: { ...p.education.degree, id: e.target.value },
-                      },
-                    }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Degree (EN)</label>
-                <input
-                  className={inputCls}
-                  value={data.education.degree.en}
-                  onChange={(e) =>
-                    updateData((p) => ({
-                      ...p,
-                      education: {
-                        ...p.education,
-                        degree: { ...p.education.degree, en: e.target.value },
+                        degree: { id: e.target.value, en: e.target.value },
                       },
                     }))
                   }
@@ -2316,41 +2353,22 @@ export default function AdminClient({
             </div>
             {data.skillGroups.map((group, idx) => (
               <div key={group.id} className={`${cardCls} space-y-3`}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className={labelCls}>Nama Kategori (ID)</label>
-                    <input
-                      className={inputCls}
-                      value={group.title.id}
-                      onChange={(e) =>
-                        updateData((p) => {
-                          const list = [...p.skillGroups];
-                          list[idx] = {
-                            ...group,
-                            title: { ...group.title, id: e.target.value },
-                          };
-                          return { ...p, skillGroups: list };
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Category Name (EN)</label>
-                    <input
-                      className={inputCls}
-                      value={group.title.en}
-                      onChange={(e) =>
-                        updateData((p) => {
-                          const list = [...p.skillGroups];
-                          list[idx] = {
-                            ...group,
-                            title: { ...group.title, en: e.target.value },
-                          };
-                          return { ...p, skillGroups: list };
-                        })
-                      }
-                    />
-                  </div>
+                <div>
+                  <label className={labelCls}>Nama Kategori</label>
+                  <input
+                    className={inputCls}
+                    value={group.title.id}
+                    onChange={(e) =>
+                      updateData((p) => {
+                        const list = [...p.skillGroups];
+                        list[idx] = {
+                          ...group,
+                          title: { id: e.target.value, en: e.target.value },
+                        };
+                        return { ...p, skillGroups: list };
+                      })
+                    }
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Daftar Skill (pisahkan dengan koma)</label>

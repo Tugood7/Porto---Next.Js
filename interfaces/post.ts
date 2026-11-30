@@ -74,9 +74,16 @@ export interface StatItem {
   actionLabel?: LocalizedText;
 }
 
+export interface PostMedia {
+  type: "image" | "video";
+  url: string;
+  caption?: LocalizedText;
+}
+
 export interface PostSection {
   heading?: LocalizedText;
   paragraphs: LocalizedList;
+  media?: PostMedia;
   code?: {
     language: string;
     snippet: string;
@@ -91,6 +98,8 @@ export interface Post {
   date: string;
   readTimeMinutes: number;
   tags: string[];
+  coverMedia?: PostMedia;
+  gallery?: PostMedia[];
   sections: PostSection[];
 }
 
