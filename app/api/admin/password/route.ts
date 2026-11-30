@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     await updateAdminCredentials(newUsername, newPassword);
     const token = createSessionToken(newUsername);
     const res = NextResponse.json({ ok: true, username: newUsername });
-    res.cookies.set({ ...getSessionCookieOptions(), value: token });
+    res.cookies.set({ ...getSessionCookieOptions(request), value: token });
     return res;
   } catch {
     return NextResponse.json(

@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       username: username.trim(),
     });
     response.cookies.set({
-      ...getSessionCookieOptions(),
+      ...getSessionCookieOptions(request),
       value: token,
     });
     return response;

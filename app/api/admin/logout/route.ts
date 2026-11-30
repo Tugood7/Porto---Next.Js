@@ -1,15 +1,11 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/app/lib/auth";
+import { getSessionCookieOptions } from "@/app/lib/auth";
 
-export async function POST() {
+export async function POST(request: Request) {
   const response = NextResponse.json({ authenticated: false });
   response.cookies.set({
-    name: SESSION_COOKIE_NAME,
+    ...getSessionCookieOptions(request),
     value: "",
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
     maxAge: 0,
   });
   return response;

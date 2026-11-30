@@ -126,12 +126,21 @@ export async function getAdminSession(): Promise<{ username: string } | null> {
   return verifySessionToken(token);
 }
 
-export function getSessionCookieOptions() {
+export function isSecureRequest(request?: Request): boolean {
+  if (!request) return process.env.NODE_ENV === "production";
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim() === "https";
+  }
+  return request.url.startsWith("https://");
+}
+
+export function getSessionCookieOptions(request?: Request) {
   return {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureRequest(request),
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   };

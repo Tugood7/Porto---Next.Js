@@ -126,6 +126,32 @@ export default function Header() {
             )}
           </button>
 
+          {/* Admin Panel Button */}
+          <Link
+            href="/admin"
+            title={lang === "id" ? "Masuk Panel Admin" : "Open Admin Panel"}
+            className={`hidden h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition sm:inline-flex ${
+              pathname.startsWith("/admin")
+                ? "border-emerald-500 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-zinc-950"
+                : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-500/60 hover:bg-emerald-50/60 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+            }`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3.5 w-3.5"
+              aria-hidden="true"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Admin</span>
+          </Link>
+
           {/* Mobile Menu Button */}
           <button
             type="button"
@@ -167,6 +193,26 @@ export default function Header() {
                 </Link>
               );
             })}
+            <Link
+              href="/admin"
+              onClick={() => setMobileOpen(false)}
+              className="mt-1 inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50/70 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>{lang === "id" ? "Masuk Panel Admin" : "Admin Panel"}</span>
+            </Link>
           </div>
         </nav>
       )}
