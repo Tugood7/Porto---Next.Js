@@ -6,6 +6,7 @@ import {
   resetPortfolioData,
   savePortfolioData,
 } from "@/app/lib/store";
+import { autoTranslatePortfolioData } from "@/app/lib/translate";
 import { PortfolioData } from "@/interfaces/post";
 
 export async function GET() {
@@ -28,9 +29,12 @@ export async function PUT(request: Request) {
       );
     }
 
-    await savePortfolioData(body);
+    const previous = await getPortfolioData();
+    const translated = await autoTranslatePortfolioData(body, previous);
+
+    await savePortfolioData(translated);
     revalidatePath("/", "layout");
-    return NextResponse.json({ ok: true, data: body });
+    return NextResponse.json({ ok: true, data: translated });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(

@@ -7,7 +7,7 @@ REMOTE_DIR="${REMOTE_DIR:-/home/tubagus/apps/portofolio}"
 PORT="${PORT:-3011}"
 
 echo "==> 1. Membuat folder tujuan & storage permanen di ${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR} ..."
-ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}/storage/uploads && chmod -R ugo+rwX ${REMOTE_DIR}/storage"
+ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}/storage/uploads && chmod ugo+rwX ${REMOTE_DIR}/storage ${REMOTE_DIR}/storage/uploads 2>/dev/null || true"
 
 echo "==> 2. Sinkronisasi source code ke ${SERVER_USER}@${SERVER_HOST} ..."
 rsync -avz --delete \

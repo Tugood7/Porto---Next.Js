@@ -98,11 +98,15 @@ export default function AdminClient({
         return;
       }
       if (json.data) {
+        setData(json.data);
         setPortfolio(json.data);
       }
       setDirty(false);
       router.refresh();
-      showToast("success", "Semua perubahan berhasil disimpan & langsung live!");
+      showToast(
+        "success",
+        "Perubahan berhasil disimpan, diterjemahkan otomatis ke EN, & langsung live!"
+      );
     } catch {
       showToast("error", "Gagal menghubungi server saat menyimpan.");
     } finally {
