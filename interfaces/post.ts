@@ -93,3 +93,55 @@ export interface Post {
   tags: string[];
   sections: PostSection[];
 }
+
+export interface LanguageSpoken {
+  name: LocalizedText;
+  level: LocalizedText;
+}
+
+export interface ProfileData {
+  name: string;
+  shortName: string;
+  headline: LocalizedText;
+  availability: LocalizedText;
+  location: string;
+  phone: string;
+  whatsappUrl: string;
+  githubUsername: string;
+  githubUrl: string;
+  linkedinName: string;
+  linkedinUrl: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  facebookHandle: string;
+  facebookUrl: string;
+  threadsHandle: string;
+  threadsUrl: string;
+  email: string;
+  profileImage?: string;
+  summary: LocalizedText;
+  aboutExtended: LocalizedText;
+  stats: StatItem[];
+}
+
+export interface EducationData {
+  institution: string;
+  degree: LocalizedText;
+  gpa: string;
+  period: LocalizedText;
+  finalProject: LocalizedText;
+  mediaNote: LocalizedText;
+}
+
+export interface PortfolioData {
+  profile: ProfileData;
+  education: EducationData;
+  achievements: AchievementItem[];
+  skillGroups: SkillGroup[];
+  softSkills: LocalizedList;
+  languagesSpoken: LanguageSpoken[];
+  experiences: ExperienceItem[];
+  organizations: ExperienceItem[];
+  projects: Project[];
+  posts: Post[];
+}

@@ -7,4 +7,5 @@ node_modules
 tsconfig.tsbuildinfo
 README.md
 .env*
+storage
 

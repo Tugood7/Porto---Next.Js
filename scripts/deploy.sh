@@ -6,14 +6,15 @@ SERVER_HOST="${SERVER_HOST:-192.168.32.100}"
 REMOTE_DIR="${REMOTE_DIR:-/home/tubagus/apps/portofolio}"
 PORT="${PORT:-3011}"
 
-echo "==> 1. Membuat folder tujuan di ${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR} ..."
-ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}"
+echo "==> 1. Membuat folder tujuan & storage permanen di ${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR} ..."
+ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}/storage/uploads && chmod -R ugo+rwX ${REMOTE_DIR}/storage"
 
 echo "==> 2. Sinkronisasi source code ke ${SERVER_USER}@${SERVER_HOST} ..."
 rsync -avz --delete \
   --exclude 'node_modules' \
   --exclude '.next' \
   --exclude '.git' \
+  --exclude 'storage' \
   --exclude 'tsconfig.tsbuildinfo' \
   --exclude '.env*' \
   ./ "${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}/"

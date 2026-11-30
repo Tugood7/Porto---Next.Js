@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useApp } from "@/app/context/AppProviders";
-import { profile, uiText } from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import {
   FacebookIcon,
   GithubIcon,
@@ -15,6 +15,7 @@ import {
 
 export default function Footer() {
   const { lang } = useApp();
+  const { profile } = usePortfolio();
 
   return (
     <footer className="border-t border-zinc-200/80 bg-white/60 transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/60">
@@ -46,6 +47,12 @@ export default function Footer() {
             className="text-xs font-medium transition hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             {uiText.nav.blog[lang]}
+          </Link>
+          <Link
+            href="/admin"
+            className="text-xs font-medium text-zinc-400 transition hover:text-emerald-600 dark:text-zinc-500 dark:hover:text-emerald-400"
+          >
+            Admin
           </Link>
 
           <span className="h-3.5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />

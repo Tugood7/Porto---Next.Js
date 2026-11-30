@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useApp } from "@/app/context/AppProviders";
-import { projects } from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
 import { StatItem } from "@/interfaces/post";
 import {
   ArrowRightIcon,
@@ -68,6 +67,7 @@ const accentStyles: Record<
 
 export default function StatModal({ stat, onClose }: StatModalProps) {
   const { lang } = useApp();
+  const { projects } = usePortfolio();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {

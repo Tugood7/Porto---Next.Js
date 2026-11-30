@@ -5,6 +5,9 @@ import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import CustomCursor from "@/app/components/CustomCursor";
 import { AppProviders } from "@/app/context/AppProviders";
+import { getPortfolioData } from "@/app/lib/store";
+
+export const dynamic = "force-dynamic";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,11 +63,12 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const portfolioData = await getPortfolioData();
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
@@ -73,7 +77,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans`}
       >
-        <AppProviders>
+        <AppProviders initialData={portfolioData}>
           <CustomCursor />
           <Header />
           <main className="flex-1 overflow-x-clip">{children}</main>

@@ -2,17 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useApp } from "@/app/context/AppProviders";
-import {
-  achievements,
-  education,
-  experiences,
-  languagesSpoken,
-  organizations,
-  profile,
-  softSkills,
-  uiText,
-} from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import {
   ArrowRightIcon,
   AwardIcon,
@@ -24,6 +15,15 @@ import {
 
 export default function AboutClient() {
   const { lang } = useApp();
+  const {
+    achievements,
+    education,
+    experiences,
+    languagesSpoken,
+    organizations,
+    profile,
+    softSkills,
+  } = usePortfolio();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
@@ -63,7 +63,7 @@ export default function AboutClient() {
         <div className="shrink-0">
           <div className="animate-float-slow relative h-44 w-40 overflow-hidden rounded-3xl border border-zinc-200 bg-gradient-to-b from-emerald-500/10 via-zinc-100 to-zinc-200/70 p-2 pb-0 shadow-sm sm:h-52 sm:w-44 dark:border-zinc-800 dark:from-emerald-500/15 dark:via-zinc-900 dark:to-zinc-950">
             <Image
-              src="/profile-cutout.png"
+              src={profile.profileImage || "/profile-cutout.png"}
               alt={profile.name}
               width={220}
               height={260}

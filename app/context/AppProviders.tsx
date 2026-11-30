@@ -5,9 +5,10 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useState,
   useSyncExternalStore,
 } from "react";
-import { Language } from "@/interfaces/post";
+import { Language, PortfolioData } from "@/interfaces/post";
 
 type Theme = "light" | "dark";
 
@@ -18,6 +19,8 @@ interface AppContextValue {
   setLang: (lang: Language) => void;
   toggleLang: () => void;
   mounted: boolean;
+  portfolio: PortfolioData;
+  setPortfolio: React.Dispatch<React.SetStateAction<PortfolioData>>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -61,7 +64,19 @@ function getServerLangSnapshot(): Language {
 
 const emptySubscribe = () => () => {};
 
-export function AppProviders({ children }: { children: React.ReactNode }) {
+export function AppProviders({
+  children,
+  initialData,
+}: {
+  children: React.ReactNode;
+  initialData: PortfolioData;
+}) {
+  const [portfolio, setPortfolio] = useState<PortfolioData>(initialData);
+
+  useEffect(() => {
+    setPortfolio(initialData);
+  }, [initialData]);
+
   const theme = useSyncExternalStore(
     subscribe,
     getThemeSnapshot,
@@ -106,7 +121,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider
-      value={{ theme, toggleTheme, lang, setLang, toggleLang, mounted }}
+      value={{
+        theme,
+        toggleTheme,
+        lang,
+        setLang,
+        toggleLang,
+        mounted,
+        portfolio,
+        setPortfolio,
+      }}
     >
       {children}
     </AppContext.Provider>
@@ -119,4 +143,8 @@ export function useApp() {
     throw new Error("useApp must be used within AppProviders");
   }
   return ctx;
+}
+
+export function usePortfolio() {
+  return useApp().portfolio;
 }

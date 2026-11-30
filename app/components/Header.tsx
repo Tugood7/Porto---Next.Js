@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useApp } from "@/app/context/AppProviders";
-import { profile, uiText } from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from "./Icons";
 
 export default function Header() {
   const pathname = usePathname();
   const { theme, toggleTheme, lang, setLang, mounted } = useApp();
+  const { profile } = usePortfolio();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [

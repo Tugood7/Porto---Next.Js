@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useApp } from "@/app/context/AppProviders";
-import { profile, uiText } from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import {
   ArrowUpRightIcon,
   FacebookIcon,
@@ -17,6 +17,7 @@ import {
 
 export default function ContactSection() {
   const { lang } = useApp();
+  const { profile } = usePortfolio();
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");
   const [message, setMessage] = useState("");

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useApp } from "@/app/context/AppProviders";
-import { projects, uiText } from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import { ProjectCategory } from "@/interfaces/post";
 import ProjectCard from "@/app/components/ProjectCard";
 
 export default function ProjectsClient() {
   const { lang } = useApp();
+  const { projects } = usePortfolio();
   const [filter, setFilter] = useState<"ALL" | ProjectCategory>("ALL");
 
   const filteredProjects =

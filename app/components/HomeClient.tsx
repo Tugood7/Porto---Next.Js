@@ -3,15 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useApp } from "@/app/context/AppProviders";
-import {
-  achievements,
-  education,
-  profile,
-  projects,
-  skillGroups,
-  uiText,
-} from "@/data/portfolio";
+import { useApp, usePortfolio } from "@/app/context/AppProviders";
+import { uiText } from "@/data/portfolio";
 import { Post, ProjectCategory, StatItem } from "@/interfaces/post";
 import ProjectCard from "./ProjectCard";
 import PostList from "./PostList";
@@ -44,6 +37,7 @@ interface HomeClientProps {
 
 export default function HomeClient({ latestPosts }: HomeClientProps) {
   const { lang } = useApp();
+  const { achievements, education, profile, projects, skillGroups } = usePortfolio();
   const [selectedCategory, setSelectedCategory] = useState<
     "ALL" | ProjectCategory
   >("ALL");
@@ -73,9 +67,9 @@ export default function HomeClient({ latestPosts }: HomeClientProps) {
         {/* Free-roaming Full-Width 3D Lanyard Overlay (desktop: overlaps full Hero width so card can be dragged anywhere!) */}
         <div className="relative z-20 -mx-4 -mt-4 md:pointer-events-none md:absolute md:inset-x-[-10vw] md:-top-8 md:mx-0">
           <LanyardCard
-            photoSrc="/profile-cutout.png"
+            photoSrc={profile.profileImage || "/profile-cutout.png"}
             name={profile.name}
-            role="Software · IT · IoT Engineer"
+            role={profile.headline[lang]}
             gravity={-22}
             desktopAnchorRatio={0.46}
           />
